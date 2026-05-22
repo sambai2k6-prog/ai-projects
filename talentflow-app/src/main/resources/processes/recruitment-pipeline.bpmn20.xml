@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL
+                                 http://www.omg.org/spec/BPMN/20100524/MODEL/BPMN20.xsd"
+             targetNamespace="com.talentflow">
+
+  <process id="recruitmentPipeline" name="AI Recruitment Pipeline" isExecutable="true">
+
+    <!-- ============================================================
+         START EVENT
+         Triggered when a recruiter starts a pipeline for a job description.
+         Required process variables:
+           - jobId       (String) UUID of the JobDescription entity
+           - recruiterEmail (String) email of the responsible recruiter
+    ============================================================ -->
+    <startEvent id="start" name="Pipeline Started">
+      <documentation>
+        Triggered when a recruiter initiates the AI recruitment pipeline for a job description.
+        Required variables: jobId (String UUID), recruiterEmail (String).
+      </documentation>
+    </startEvent>
+    <sequenceFlow id="flow_start_sourcing" sourceRef="start" targetRef="sourcing"/>
+
+    <!-- ============================================================
+         TASK 1: Source Candidates via AI Agent
+    ============================================================ -->
+    <serviceTask id="sourcing"
+                 name="Source 20 Candidates"
+                 flowable:delegateExpression="${sourcingAgentDelegate}"
+                 flowable:async="true">
+      <documentation>
+        Calls SourcingAgent to search LinkedIn, GitHub, AngelList, and Stack Overflow
+        for up to 20 matching candidates. Publishes talent.candidates.sourced Kafka event.
+      </documentation>
+    </serviceTask>
+    <sequenceFlow id="flow_sourcing_shortlisting" sourceRef="sourcing" targetRef="shortlisting"/>
+
+    <!-- ============================================================
+         TASK 2: Shortlist Top 5 Candidates via AI Agent
+    ============================================================ -->
+    <serviceTask id="shortlisting"
+                 name="Shortlist Top 5"
+                 flowable:delegateExpression="${shortlistingAgentDelegate}"
+                 flowable:async="true">
+      <documentation>
+        Calls ShortlistingAgent to rank candidates using pgvector cosine similarity
+        and Claude scoring. Selects the top 5 and publishes talent.candidates.shortlisted.
+      </documentation>
+    </serviceTask>
+    <sequenceFlow id="flow_shortlisting_recruiterReview" sourceRef="shortlisting" targetRef="recruiterReview"/>
+
+    <!-- ============================================================
+         TASK 3: Recruiter Reviews Shortlist and Confirms Interview Times
+    ============================================================ -->
+    <userTask id="recruiterReview"
+              name="Recruiter Confirms Interview Times"
+              flowable:assignee="${recruiterEmail}">
+      <documentation>
+        Human task: The recruiter reviews the top 5 shortlisted candidates in the JMIX UI
+        and confirms or adjusts the proposed interview time slots. Upon completion,
+        the process variable 'proposedInterviewTimes' (List of ISO-8601 strings) must be set.
+      </documentation>
+    </userTask>
+    <sequenceFlow id="flow_recruiterReview_emailScheduling" sourceRef="recruiterReview" targetRef="emailScheduling"/>
+
+    <!-- ============================================================
+         TASK 4: Send Interview Invitations via Email Agent
+    ============================================================ -->
+    <serviceTask id="emailScheduling"
+                 name="Send Interview Invitations"
+                 flowable:delegateExpression="${emailSchedulingAgentDelegate}">
+      <documentation>
+        Calls EmailSchedulingAgent to:
+        1. Create Daily.co video rooms for each interview
+        2. Create Google Calendar events
+        3. Send personalised HTML invitation emails via Gmail
+        4. Schedule Quartz jobs to trigger interviews at the right time
+        Publishes talent.interviews.scheduled Kafka event.
+      </documentation>
+    </serviceTask>
+    <sequenceFlow id="flow_emailScheduling_waitTimer" sourceRef="emailScheduling" targetRef="waitTimer"/>
+
+    <!-- ============================================================
+         INTERMEDIATE: Wait Until First Interview Time
+    ============================================================ -->
+    <intermediateCatchEvent id="waitTimer" name="Wait for Interview Time">
+      <documentation>
+        Timer event that pauses the process until the first scheduled interview time.
+        Uses the 'firstInterviewTime' process variable (ISO-8601 date-time string).
+      </documentation>
+      <timerEventDefinition>
+        <timeDate>${firstInterviewTime}</timeDate>
+      </timerEventDefinition>
+    </intermediateCatchEvent>
+    <sequenceFlow id="flow_waitTimer_interviews" sourceRef="waitTimer" targetRef="interviews"/>
+
+    <!-- ============================================================
+         TASK 5: Run AI Video Interviews
+    ============================================================ -->
+    <serviceTask id="interviews"
+                 name="AI Video Interviews (x3)"
+                 flowable:delegateExpression="${interviewAgentDelegate}"
+                 flowable:async="true">
+      <documentation>
+        Logs the BPM transition. The actual interview sessions are triggered by Quartz jobs
+        scheduled in Task 4. The InterviewAgent conducts each session via Daily.co WebRTC
+        with real-time AssemblyAI transcription. Publishes talent.interview.completed events.
+      </documentation>
+    </serviceTask>
+    <sequenceFlow id="flow_interviews_feedback" sourceRef="interviews" targetRef="feedback"/>
+
+    <!-- ============================================================
+         TASK 6: Generate AI Feedback Reports
+    ============================================================ -->
+    <serviceTask id="feedback"
+                 name="Generate Feedback Reports"
+                 flowable:delegateExpression="${feedbackAgentDelegate}"
+                 flowable:async="true">
+      <documentation>
+        Calls FeedbackAgent to analyse interview transcripts and generate structured
+        feedback reports with scores (communication, accuracy, confidence, team-player)
+        and a hire/reject/conditional recommendation. Publishes talent.feedback.ready.
+      </documentation>
+    </serviceTask>
+    <sequenceFlow id="flow_feedback_finalDecision" sourceRef="feedback" targetRef="finalDecision"/>
+
+    <!-- ============================================================
+         TASK 7: Recruiter Makes Final Decision
+    ============================================================ -->
+    <userTask id="finalDecision"
+              name="Recruiter Final Decision"
+              flowable:assignee="${recruiterEmail}">
+      <documentation>
+        Human task: The recruiter reviews the three AI-generated feedback reports in the JMIX UI,
+        makes the final hiring decision, and completes the process. The process variable
+        'finalDecision' (HIRE | REJECT | HOLD) should be set upon task completion.
+      </documentation>
+    </userTask>
+    <sequenceFlow id="flow_finalDecision_end" sourceRef="finalDecision" targetRef="end"/>
+
+    <!-- ============================================================
+         END EVENT
+    ============================================================ -->
+    <endEvent id="end" name="Pipeline Completed">
+      <documentation>
+        The recruitment pipeline has completed. All interviews were conducted,
+        feedback reports generated, and the recruiter has made a final decision.
+      </documentation>
+    </endEvent>
+
+  </process>
+
+</definitions>

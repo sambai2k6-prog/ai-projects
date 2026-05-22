@@ -1,0 +1,50 @@
+# Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+.mvn/timing.properties
+
+# Environment / secrets — NEVER commit these
+.env
+*.env
+google-credentials.json
+service-account*.json
+*-credentials.json
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.eclipse/
+.classpath
+.project
+.settings/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# Spring Boot dev tools
+spring-devtools.properties
+
+# Reports output
+/reports/feedback/
+
+# Docker volumes (if mounted locally)
+docker/postgres/data/

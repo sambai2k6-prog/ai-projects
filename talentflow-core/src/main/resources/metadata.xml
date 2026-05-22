@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata xmlns="http://jmix.io/schema/core/metadata">
+
+    <package name="com.talentflow.core.entity">
+
+        <entity class="com.talentflow.core.entity.JobDescription"
+                name="tf_JobDescription"/>
+
+        <entity class="com.talentflow.core.entity.Candidate"
+                name="tf_Candidate"/>
+
+        <entity class="com.talentflow.core.entity.CandidateEmbedding"
+                name="tf_CandidateEmbedding"/>
+
+        <entity class="com.talentflow.core.entity.BenchmarkProfile"
+                name="tf_BenchmarkProfile"/>
+
+        <entity class="com.talentflow.core.entity.Shortlist"
+                name="tf_Shortlist"/>
+
+        <entity class="com.talentflow.core.entity.InterviewQuestion"
+                name="tf_InterviewQuestion"/>
+
+        <entity class="com.talentflow.core.entity.InterviewSchedule"
+                name="tf_InterviewSchedule"/>
+
+        <entity class="com.talentflow.core.entity.InterviewSession"
+                name="tf_InterviewSession"/>
+
+        <entity class="com.talentflow.core.entity.InterviewAnswer"
+                name="tf_InterviewAnswer"/>
+
+        <entity class="com.talentflow.core.entity.FeedbackReport"
+                name="tf_FeedbackReport"/>
+
+        <entity class="com.talentflow.core.entity.PipelineRun"
+                name="tf_PipelineRun"/>
+
+        <entity class="com.talentflow.core.entity.AgentAuditLog"
+                name="tf_AgentAuditLog"/>
+
+    </package>
+
+</metadata>

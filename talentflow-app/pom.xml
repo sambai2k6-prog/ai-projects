@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.talentflow</groupId>
+    <artifactId>talentflow-ai</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+  </parent>
+  <artifactId>talentflow-app</artifactId>
+  <name>TalentFlow App — JMIX UI + Main Spring Boot Application</name>
+
+  <dependencies>
+    <!-- Orchestrator (pulls in all agent modules transitively) -->
+    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-orchestrator</artifactId></dependency>
+
+    <!-- Explicit agent module references for direct injection in views/controllers -->
+    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-agent-sourcing</artifactId></dependency>
+    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-agent-shortlisting</artifactId></dependency>
+    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-agent-email</artifactId></dependency>
+    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-agent-interview</artifactId></dependency>
+    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-agent-feedback</artifactId></dependency>
+
+    <!-- JMIX add-ons -->
+    <dependency><groupId>io.jmix.flowui</groupId><artifactId>jmix-flowui-starter</artifactId></dependency>
+    <dependency><groupId>io.jmix.security</groupId><artifactId>jmix-security-starter</artifactId></dependency>
+    <dependency><groupId>io.jmix.security</groupId><artifactId>jmix-security-flowui-starter</artifactId></dependency>
+    <dependency><groupId>io.jmix.audit</groupId><artifactId>jmix-audit-starter</artifactId></dependency>
+    <dependency><groupId>io.jmix.reports</groupId><artifactId>jmix-reports-starter</artifactId></dependency>
+    <dependency>
+      <groupId>org.flowable</groupId>
+      <artifactId>flowable-engine</artifactId>
+      <version>7.2.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.flowable</groupId>
+      <artifactId>flowable-spring</artifactId>
+      <version>7.2.0</version>
+    </dependency>
+    <dependency><groupId>io.jmix.email</groupId><artifactId>jmix-email-starter</artifactId></dependency>
+    <dependency><groupId>io.jmix.rest</groupId><artifactId>jmix-rest-starter</artifactId></dependency>
+    <dependency><groupId>io.jmix.charts</groupId><artifactId>jmix-charts-flowui-starter</artifactId></dependency>
+
+    <!-- WebSocket -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-websocket</artifactId>
+    </dependency>
+
+    <!-- SpringDoc OpenAPI -->
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+      <version>2.5.0</version>
+    </dependency>
+
+    <!-- Quartz -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-quartz</artifactId>
+    </dependency>
+
+    <!-- Kafka -->
+    <dependency>
+      <groupId>org.springframework.kafka</groupId>
+      <artifactId>spring-kafka</artifactId>
+    </dependency>
+
+    <!-- Google APIs -->
+    <dependency>
+      <groupId>com.google.api-client</groupId>
+      <artifactId>google-api-client</artifactId>
+      <version>${google-api.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.google.apis</groupId>
+      <artifactId>google-api-services-calendar</artifactId>
+      <version>v3-rev20231123-2.0.0</version>
+    </dependency>
+    <dependency>
+      <groupId>com.google.apis</groupId>
+      <artifactId>google-api-services-gmail</artifactId>
+      <version>v1-rev20231023-2.0.0</version>
+    </dependency>
+    <dependency>
+      <groupId>com.google.auth</groupId>
+      <artifactId>google-auth-library-oauth2-http</artifactId>
+      <version>1.23.0</version>
+    </dependency>
+
+    <!-- Lombok -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <optional>true</optional>
+    </dependency>
+
+    <!-- Testing -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>kafka</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <excludes>
+            <exclude>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+            </exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
