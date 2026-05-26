@@ -1,5 +1,3 @@
-version: "3.9"
-
 # ============================================================
 # TalentFlow AI — Docker Compose
 # Usage:
@@ -118,8 +116,13 @@ services:
 
   # ──────────────────────────────────────────────────────────
   # TalentFlow Application
+  # Only started when the "app" profile is active:
+  #   docker compose --profile app up -d
+  # For local dev, run the app with Maven instead:
+  #   mvn spring-boot:run -pl talentflow-app
   # ──────────────────────────────────────────────────────────
   app:
+    profiles: ["app"]
     build:
       context: .
       dockerfile: Dockerfile

@@ -1,0 +1,30 @@
+# ============================================================
+# TalentFlow AI — Dev Dockerfile (uses pre-built local JAR)
+# Run after: mvn clean package -DskipTests
+# ============================================================
+FROM eclipse-temurin:21-jre-alpine
+
+RUN apk add --no-cache curl
+
+RUN addgroup -S talentflow && adduser -S talentflow -G talentflow
+
+WORKDIR /app
+
+# Copy the locally-built JAR — no Maven download inside Docker
+COPY talentflow-app/target/talentflow-app-*.jar app.jar
+
+RUN mkdir -p /app/logs && chown -R talentflow:talentflow /app
+
+USER talentflow
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8080/actuator/health || exit 1
+
+ENTRYPOINT ["java", \
+    "-XX:+UseVirtualThreads", \
+    "-XX:MaxRAMPercentage=75.0", \
+    "-Djava.security.egd=file:/dev/./urandom", \
+    "-Dspring.profiles.active=${SPRING_PROFILES_ACTIVE:-dev}", \
+    "-jar", "app.jar"]

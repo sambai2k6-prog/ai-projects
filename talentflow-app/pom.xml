@@ -11,6 +11,13 @@
   <artifactId>talentflow-app</artifactId>
   <name>TalentFlow App — JMIX UI + Main Spring Boot Application</name>
 
+  <properties>
+    <!-- Windows fix: CreateProcess error=206 (classpath too long when forking).
+         spring-boot:run reads this property via @Parameter(property="spring-boot.run.fork")
+         and runs the app inside the Maven JVM instead of spawning a child java.exe. -->
+    <spring-boot.run.fork>false</spring-boot.run.fork>
+  </properties>
+
   <dependencies>
     <!-- Orchestrator (pulls in all agent modules transitively) -->
     <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-orchestrator</artifactId></dependency>
@@ -119,7 +126,19 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+        <executions>
+          <!-- Explicitly bind repackage to the package phase.
+               Required when not inheriting from spring-boot-starter-parent;
+               without this the fat-JAR manifest is never written. -->
+          <execution>
+            <id>repackage</id>
+            <goals>
+              <goal>repackage</goal>
+            </goals>
+          </execution>
+        </executions>
         <configuration>
+          <mainClass>com.talentflow.app.TalentFlowApplication</mainClass>
           <excludes>
             <exclude>
               <groupId>org.projectlombok</groupId>

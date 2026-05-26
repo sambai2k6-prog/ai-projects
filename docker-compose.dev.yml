@@ -1,0 +1,20 @@
+# ============================================================
+# TalentFlow AI — Dev override (pre-built local JAR)
+#
+# Usage (two steps):
+#   Step 1 — build the JAR on your host (uses your .m2 cache, fast):
+#     mvn clean package -DskipTests
+#
+#   Step 2 — start everything using the pre-built JAR:
+#     docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile app up -d
+#
+# Subsequent rebuilds after code changes:
+#   mvn package -DskipTests -pl talentflow-app
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile app up -d --build app
+# ============================================================
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
