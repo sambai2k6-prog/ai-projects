@@ -2,151 +2,219 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-  <modelVersion>4.0.0</modelVersion>
-  <parent>
-    <groupId>com.talentflow</groupId>
-    <artifactId>talentflow-ai</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
-  </parent>
-  <artifactId>talentflow-app</artifactId>
-  <name>TalentFlow App — JMIX UI + Main Spring Boot Application</name>
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.talentflow</groupId>
+        <artifactId>talentflow-ai</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>talentflow-app</artifactId>
+    <name>TalentFlow App — JMIX UI + Main Spring Boot Application</name>
 
-  <properties>
-    <!-- Windows fix: CreateProcess error=206 (classpath too long when forking).
-         spring-boot:run reads this property via @Parameter(property="spring-boot.run.fork")
-         and runs the app inside the Maven JVM instead of spawning a child java.exe. -->
-    <spring-boot.run.fork>false</spring-boot.run.fork>
-  </properties>
+    <dependencies>
+        <!-- Orchestrator (pulls in all agent modules transitively) -->
+        <dependency>
+            <groupId>com.talentflow</groupId>
+            <artifactId>talentflow-orchestrator</artifactId>
+        </dependency>
 
-  <dependencies>
-    <!-- Orchestrator (pulls in all agent modules transitively) -->
-    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-orchestrator</artifactId></dependency>
+        <!-- Explicit agent module references for direct injection in views/controllers -->
+        <dependency>
+            <groupId>com.talentflow</groupId>
+            <artifactId>talentflow-agent-sourcing</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.talentflow</groupId>
+            <artifactId>talentflow-agent-shortlisting</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.talentflow</groupId>
+            <artifactId>talentflow-agent-email</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.talentflow</groupId>
+            <artifactId>talentflow-agent-interview</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.talentflow</groupId>
+            <artifactId>talentflow-agent-feedback</artifactId>
+        </dependency>
 
-    <!-- Explicit agent module references for direct injection in views/controllers -->
-    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-agent-sourcing</artifactId></dependency>
-    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-agent-shortlisting</artifactId></dependency>
-    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-agent-email</artifactId></dependency>
-    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-agent-interview</artifactId></dependency>
-    <dependency><groupId>com.talentflow</groupId><artifactId>talentflow-agent-feedback</artifactId></dependency>
+        <!-- JMIX add-ons -->
+        <dependency>
+            <groupId>io.jmix.flowui</groupId>
+            <artifactId>jmix-flowui-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jmix.security</groupId>
+            <artifactId>jmix-security-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jmix.security</groupId>
+            <artifactId>jmix-security-flowui-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jmix.audit</groupId>
+            <artifactId>jmix-audit-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jmix.reports</groupId>
+            <artifactId>jmix-reports-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowable</groupId>
+            <artifactId>flowable-engine</artifactId>
+            <version>7.2.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.flowable</groupId>
+            <artifactId>flowable-spring</artifactId>
+            <version>7.2.0</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jmix.email</groupId>
+            <artifactId>jmix-email-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jmix.rest</groupId>
+            <artifactId>jmix-rest-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jmix.charts</groupId>
+            <artifactId>jmix-charts-flowui-starter</artifactId>
+        </dependency>
 
-    <!-- JMIX add-ons -->
-    <dependency><groupId>io.jmix.flowui</groupId><artifactId>jmix-flowui-starter</artifactId></dependency>
-    <dependency><groupId>io.jmix.security</groupId><artifactId>jmix-security-starter</artifactId></dependency>
-    <dependency><groupId>io.jmix.security</groupId><artifactId>jmix-security-flowui-starter</artifactId></dependency>
-    <dependency><groupId>io.jmix.audit</groupId><artifactId>jmix-audit-starter</artifactId></dependency>
-    <dependency><groupId>io.jmix.reports</groupId><artifactId>jmix-reports-starter</artifactId></dependency>
-    <dependency>
-      <groupId>org.flowable</groupId>
-      <artifactId>flowable-engine</artifactId>
-      <version>7.2.0</version>
-    </dependency>
-    <dependency>
-      <groupId>org.flowable</groupId>
-      <artifactId>flowable-spring</artifactId>
-      <version>7.2.0</version>
-    </dependency>
-    <dependency><groupId>io.jmix.email</groupId><artifactId>jmix-email-starter</artifactId></dependency>
-    <dependency><groupId>io.jmix.rest</groupId><artifactId>jmix-rest-starter</artifactId></dependency>
-    <dependency><groupId>io.jmix.charts</groupId><artifactId>jmix-charts-flowui-starter</artifactId></dependency>
+        <!-- WebSocket -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
 
-    <!-- WebSocket -->
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-websocket</artifactId>
-    </dependency>
+        <!-- SpringDoc OpenAPI -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.5.0</version>
+        </dependency>
 
-    <!-- SpringDoc OpenAPI -->
-    <dependency>
-      <groupId>org.springdoc</groupId>
-      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-      <version>2.5.0</version>
-    </dependency>
+        <!-- Quartz -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-quartz</artifactId>
+        </dependency>
 
-    <!-- Quartz -->
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-quartz</artifactId>
-    </dependency>
+        <!-- Kafka -->
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
 
-    <!-- Kafka -->
-    <dependency>
-      <groupId>org.springframework.kafka</groupId>
-      <artifactId>spring-kafka</artifactId>
-    </dependency>
+        <!-- Google APIs -->
+        <dependency>
+            <groupId>com.google.api-client</groupId>
+            <artifactId>google-api-client</artifactId>
+            <version>${google-api.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.apis</groupId>
+            <artifactId>google-api-services-calendar</artifactId>
+            <version>v3-rev20231123-2.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.apis</groupId>
+            <artifactId>google-api-services-gmail</artifactId>
+            <version>v1-rev20231023-2.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.auth</groupId>
+            <artifactId>google-auth-library-oauth2-http</artifactId>
+            <version>1.23.0</version>
+        </dependency>
 
-    <!-- Google APIs -->
-    <dependency>
-      <groupId>com.google.api-client</groupId>
-      <artifactId>google-api-client</artifactId>
-      <version>${google-api.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>com.google.apis</groupId>
-      <artifactId>google-api-services-calendar</artifactId>
-      <version>v3-rev20231123-2.0.0</version>
-    </dependency>
-    <dependency>
-      <groupId>com.google.apis</groupId>
-      <artifactId>google-api-services-gmail</artifactId>
-      <version>v1-rev20231023-2.0.0</version>
-    </dependency>
-    <dependency>
-      <groupId>com.google.auth</groupId>
-      <artifactId>google-auth-library-oauth2-http</artifactId>
-      <version>1.23.0</version>
-    </dependency>
+        <!-- Required by Spring Data JPA @EnableJpaAuditing registrar.
+             JpaAuditingRegistrar does Class.forName("AnnotationBeanConfigurerAspect")
+             at startup; without this JAR on the classpath the context fails to load.
+             Actual AspectJ load-time weaving is not needed — entity listeners handle
+             @CreatedBy / @LastModifiedBy at runtime via proxy-based Spring AOP. -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-aspects</artifactId>
+        </dependency>
 
-    <!-- Lombok -->
-    <dependency>
-      <groupId>org.projectlombok</groupId>
-      <artifactId>lombok</artifactId>
-      <optional>true</optional>
-    </dependency>
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
 
-    <!-- Testing -->
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-test</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.testcontainers</groupId>
-      <artifactId>postgresql</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.testcontainers</groupId>
-      <artifactId>kafka</artifactId>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
+        <!-- Testing -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>kafka</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-maven-plugin</artifactId>
-        <executions>
-          <!-- Explicitly bind repackage to the package phase.
-               Required when not inheriting from spring-boot-starter-parent;
-               without this the fat-JAR manifest is never written. -->
-          <execution>
-            <id>repackage</id>
-            <goals>
-              <goal>repackage</goal>
-            </goals>
-          </execution>
-        </executions>
-        <configuration>
-          <mainClass>com.talentflow.app.TalentFlowApplication</mainClass>
-          <excludes>
-            <exclude>
-              <groupId>org.projectlombok</groupId>
-              <artifactId>lombok</artifactId>
-            </exclude>
-          </excludes>
-        </configuration>
-      </plugin>
-    </plugins>
-  </build>
+    <build>
+        <plugins>
+            <!--
+              Windows fix for CreateProcess error=206 (classpath too long).
+              spring-boot:run in Spring Boot 3.2.x ALWAYS forks a child java.exe and
+              passes the full classpath as a -cp argument on the command line, which
+              exceeds Windows' 32 KB CreateProcess limit when JMIX + Spring AI are
+              both on the classpath.  The fork=false option was removed in 3.0 and
+              @argfile support was only added in 3.3.0.
+
+              Use instead:  mvn exec:java -pl talentflow-app
+              exec:java runs the main class inside the CURRENT Maven JVM, so the
+              classpath is set on the class-loader — never passed on the command line.
+            -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.2.0</version>
+                <configuration>
+                    <mainClass>com.talentflow.app.TalentFlowApplication</mainClass>
+                    <!-- Include compile + runtime scope; exclude test JARs -->
+                    <classpathScope>runtime</classpathScope>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <!-- Explicitly bind repackage to the package phase.
+                         Required when not inheriting from spring-boot-starter-parent;
+                         without this the fat-JAR manifest is never written. -->
+                    <execution>
+                        <id>repackage</id>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <mainClass>com.talentflow.app.TalentFlowApplication</mainClass>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

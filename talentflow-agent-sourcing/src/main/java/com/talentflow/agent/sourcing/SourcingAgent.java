@@ -198,7 +198,7 @@ public class SourcingAgent {
                 candidate.setPhone(raw.phone());
                 candidate.setLinkedinUrl(raw.linkedinUrl());
                 candidate.setGithubUrl(raw.githubUrl());
-                candidate.setCurrentRole(raw.currentRole());
+                candidate.setCurrentPosition(raw.currentRole());
                 candidate.setYearsExp(raw.yearsExp());
                 candidate.setSkills(raw.skills());
                 candidate.setSourcePlatform(raw.sourcePlatform());
@@ -241,8 +241,8 @@ public class SourcingAgent {
         if (candidate.getFullName() != null) {
             sb.append(candidate.getFullName()).append(" ");
         }
-        if (candidate.getCurrentRole() != null) {
-            sb.append(candidate.getCurrentRole()).append(" ");
+        if (candidate.getCurrentPosition() != null) {
+            sb.append(candidate.getCurrentPosition()).append(" ");
         }
         if (candidate.getSkills() != null && !candidate.getSkills().isEmpty()) {
             sb.append(String.join(" ", candidate.getSkills()));

@@ -54,8 +54,8 @@ public class Candidate {
     @Column(name = "github_url", length = 500)
     private String githubUrl;
 
-    @Column(name = "current_role", length = 512)
-    private String currentRole;
+    @Column(name = "current_position", length = 512)
+    private String currentPosition;
 
     @Column(name = "years_exp")
     private Integer yearsExp;

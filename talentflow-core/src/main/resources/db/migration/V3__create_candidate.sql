@@ -11,7 +11,7 @@ CREATE TABLE candidate (
     phone           VARCHAR(50),
     linkedin_url    VARCHAR(500),
     github_url      VARCHAR(500),
-    current_role    VARCHAR(512),
+    current_position VARCHAR(512),
     years_exp       INTEGER,
     skills          TEXT[],
     source_platform VARCHAR(255),

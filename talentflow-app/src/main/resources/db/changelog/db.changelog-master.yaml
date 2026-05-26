@@ -1,0 +1,6 @@
+databaseChangeLog:
+  # JMIX module changelogs are discovered and appended automatically by
+  # JmixLiquibaseAutoConfiguration from each starter on the classpath
+  # (jmix-security, jmix-audit, jmix-email, jmix-reports, etc.).
+  # Application-level schema is managed by Flyway (db/migration/V*.sql).
+  # This file must exist so JMIX's Liquibase bootstrap can find its entry point.
