@@ -181,8 +181,8 @@ public class ShortlistingAgent {
         if (candidate.getFullName() != null) {
             sb.append(candidate.getFullName()).append(" ");
         }
-        if (candidate.getCurrentRole() != null) {
-            sb.append(candidate.getCurrentRole()).append(" ");
+        if (candidate.getCurrentPosition() != null) {
+            sb.append(candidate.getCurrentPosition()).append(" ");
         }
         if (candidate.getSkills() != null && !candidate.getSkills().isEmpty()) {
             sb.append(String.join(" ", candidate.getSkills()));
