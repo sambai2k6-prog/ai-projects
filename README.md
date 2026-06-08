@@ -6,8 +6,6 @@
 
 ## Overview
 
-TalentFlow AI is a production-grade, multi-agent recruitment automation platform. 
-It takes a job description as input and autonomously sources candidates, shortlists the best matches, schedules video interviews, conducts AI-assisted live interviews, and generates structured feedback reports — all coordinated through an event-driven Apache Kafka pipeline.
 
 ```
 Job Description
@@ -39,7 +37,6 @@ Job Description
 ```
 
 ---
-
 
 ## Technology Stack
 
